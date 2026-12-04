@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --bg-canvas: #0B0E11;
+  --bg-surface: #1E2329;
+  --bg-inset: #161A1E;
+  --bg-hover: #252B33;
+  --border-subtle: #2B3139;
+  --text-primary: #EAECEF;
+  --text-secondary: #9CA3AF;
+  --profit: #0ECB81;
+  --loss: #F6465D;
+
+  /* Dynamic Time/Spread Accent (Default: Transition Green) */
+  --accent: #0ECB81;
+  --accent-fg: #0B0E11;
+  --accent-soft: rgba(14, 203, 129, 0.14);
+  --accent-border: rgba(14, 203, 129, 0.45);
+  --accent-glow: rgba(14, 203, 129, 0.28);
+
+  /* Operator Level Accent (Default: Level 1 Yellow) */
+  --level-accent: #FCD535;
+  --level-soft: rgba(252, 213, 53, 0.15);
+  --level-border: rgba(252, 213, 53, 0.45);
+
+  transition: all 0.5s ease;
+}
+
+:root[data-theme="banking"] {
+  --accent: #00D1FF;
+  --accent-fg: #0B0E11;
+  --accent-soft: rgba(0, 209, 255, 0.14);
+  --accent-border: rgba(0, 209, 255, 0.48);
+  --accent-glow: rgba(0, 209, 255, 0.30);
+}
+
+:root[data-theme="p2p_peak"],
+:root[data-theme="surge"] {
+  --accent: #FCD535;
+  --accent-fg: #0B0E11;
+  --accent-soft: rgba(252, 213, 53, 0.16);
+  --accent-border: rgba(252, 213, 53, 0.55);
+  --accent-glow: rgba(252, 213, 53, 0.36);
+}
+
+:root[data-theme="night"] {
+  --accent: #8B5CF6;
+  --accent-fg: #FFFFFF;
+  --accent-soft: rgba(139, 92, 246, 0.18);
+  --accent-border: rgba(139, 92, 246, 0.52);
+  --accent-glow: rgba(139, 92, 246, 0.34);
+}
+
+:root[data-theme="transition"] {
+  --accent: #0ECB81;
+  --accent-fg: #0B0E11;
+  --accent-soft: rgba(14, 203, 129, 0.14);
+  --accent-border: rgba(14, 203, 129, 0.45);
+  --accent-glow: rgba(14, 203, 129, 0.28);
+}
+
+:root[data-level="1"] {
+  --level-accent: #FCD535;
+  --level-soft: rgba(252, 213, 53, 0.15);
+  --level-border: rgba(252, 213, 53, 0.45);
+}
+
+:root[data-level="2"] {
+  --level-accent: #00D1FF;
+  --level-soft: rgba(0, 209, 255, 0.15);
+  --level-border: rgba(0, 209, 255, 0.45);
+}
+
+:root[data-level="3"] {
+  --level-accent: #0ECB81;
+  --level-soft: rgba(14, 203, 129, 0.15);
+  --level-border: rgba(14, 203, 129, 0.45);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    color-scheme: dark;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    overflow-x: clip;
+    font-size: 16px;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+}
+
+.theme-surface {
+  background-color: var(--bg-surface);
+  border-color: var(--border-subtle);
+  transition: all 0.5s ease;
+}
+
+.theme-accent-text {
+  color: var(--accent);
+  transition: all 0.5s ease;
+}
+
+.theme-accent-btn {
+  background-color: var(--accent);
+  color: var(--accent-fg);
+  transition: all 0.5s ease;
+}
+
+.theme-accent-btn:hover {
+  filter: brightness(1.08);
+}
+
+.theme-accent-soft {
+  background-color: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+  transition: all 0.5s ease;
+}
+
+.theme-level-badge {
+  background-color: var(--level-soft);
+  border-color: var(--level-border);
+  color: var(--level-accent);
+  transition: all 0.5s ease;
+}
+
+.top3-glow {
+  border-color: var(--accent-border);
+  box-shadow: 0 0 0 1px var(--accent-border), 0 0 18px -4px var(--accent-glow);
+  transition: all 0.5s ease;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

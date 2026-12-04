@@ -1,0 +1,115 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated operator profile and gamification state (XP, Level, Streak, Daily Goal) in Firestore",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name from Firebase Auth",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified email address",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Operator experience points earned via elite speed executions (<3 min)"
+        },
+        "level": {
+          "type": "integer",
+          "description": "Operator tier level (1=Yellow, 2=Cyan, 3=Neon Green)"
+        },
+        "streakDays": {
+          "type": "integer",
+          "description": "Consecutive daily active streak in Argentina timezone"
+        },
+        "lastActiveDate": {
+          "type": "string",
+          "description": "Last active Argentina calendar date (YYYY-MM-DD)",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "dailyGoalArs": {
+          "type": "number",
+          "description": "Editable daily profit target in ARS (default 10000)"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile sync"
+        }
+      },
+      "required": ["uid", "displayName", "email", "updatedAt"]
+    },
+    "OperationRecord": {
+      "title": "OperationRecord",
+      "description": "Arbitrage operation recorded by the operator in Firestore",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fecha": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp string of the operation",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "ruta": {
+          "type": "string",
+          "description": "Arbitrage route label (buy -> sell)",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "capitalUsado": {
+          "type": "number",
+          "description": "Working capital in ARS used for the operation"
+        },
+        "gananciaNeta": {
+          "type": "number",
+          "description": "Estimated net profit in ARS after fees"
+        },
+        "spreadNetoPct": {
+          "type": "number",
+          "description": "Net spread percentage"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp enforced by Firestore rules"
+        }
+      },
+      "required": ["userId", "fecha", "ruta", "capitalUsado", "gananciaNeta", "spreadNetoPct", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and gamification document keyed by Firebase Auth UID"
+    },
+    "/users/{userId}/operations/{operationId}": {
+      "schema": { "$ref": "#/entities/OperationRecord" },
+      "description": "Arbitrage operations saved by each authenticated user"
+    }
+  }
+}

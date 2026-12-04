@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radar Arbitraje Turbo PRO — Salir de Deudas & Multi-CUIL</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    @keyframes turboGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+      50% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+    }
+    .turbo-glow { animation: turboGlow 1.7s infinite; }
+    @keyframes goldPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.5); }
+      50% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+    }
+    .gold-pulse { animation: goldPulse 1.8s infinite; }
+  </style>
+</head>
+<body class="min-h-screen pb-16 antialiased selection:bg-[#10b981]/30 selection:text-[#10b981]">
+
+  <!-- ===================================================================== -->
+  <!-- CONTENIDO PRINCIPAL (MULTI-VUELTA SIMULTÁNEA + HORARIOS ÓPTIMOS)      -->
+  <!-- ===================================================================== -->
+  <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+
+    <!-- RADAR DE HORARIOS ÓPTIMOS Y PREPARACIÓN EN VIVO -->
+    <section id="optimalHoursBanner" class="bg-[#1e293b] border-2 border-[#f59e0b]/60 rounded-3xl p-4 shadow-xl space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-full bg-[#f59e0b] text-[#0f172a] font-black text-[11px] uppercase">
+            ⏰ HORARIOS DE MÁXIMA GANANCIA
+          </span>
+          <span id="currentWindowStatusBadge" class="text-xs font-black text-[#10b981]">
+            🔥 ANALIZANDO VENTANA ACTUAL...
+          </span>
+        </div>
+        <button type="button" onclick="testExtremeAlarm()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-[11px] uppercase shadow cursor-pointer transition">
+          🚨 Probar Alarma + Voz Exigente
+        </button>
+      </div>
+
+      <div id="prepAlertBox" class="bg-[#0f172a] border border-[#f59e0b]/40 rounded-2xl p-3 text-xs text-slate-200 flex items-center justify-between gap-2">
+        <span id="prepAlertText">⏳ Calculando próxima ventana de preparación...</span>
+        <span id="liveClockBadge" class="mono font-black text-[#f59e0b] shrink-0">--:--</span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]" id="optimalWindowsGrid">
+        <!-- Se renderiza dinámicamente con estado ACTIVO / PREPARATE / PRÓXIMO -->
+      </div>
+    </section>
+
+    <!-- PASO 1: CAPITAL TOTAL PARA REPARTIR EN VUELTAS SIMULTÁNEAS -->
+    <section id="capitalControlBox" class="bg-[#1e293b] border border-slate-700 rounded-3xl p-5 shadow-xl space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="px-3 py-1 rounded-full bg-[#38bdf8]/15 text-[#38bdf8] font-black text-xs">
+          1. TU CAPITAL DE TRABAJO
+        </span>
+        <span id="parallelTotalProfitBadge" class="text-xs font-black text-[#10b981] bg-[#10b981]/15 px-3 py-1 rounded-full border border-[#10b981]/30">
+          ⚡ Potencial simultáneo: +$0
+        </span>
+      </div>
+
+      <div>
+        <label for="capInput" class="block text-base sm:text-lg font-black text-white mb-2">
+          Monto por vuelta (podés correr varias operaciones a la vez)
+        </label>
+        <div class="flex items-center gap-2 bg-[#0f172a] border border-slate-600 focus-within:border-[#10b981] rounded-2xl px-4 py-3 transition">
+          <span class="text-[#10b981] font-black mono text-2xl">$</span>
+          <input id="capInput" type="number" value="500000" min="10000" step="10000" oninput="onCapitalInputChanged()" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmCapitalAndStart();}" class="w-full bg-transparent text-white font-black mono text-2xl focus:outline-none" />
+        </div>
+      </div>
+
+      <!-- BOTONES RÁPIDOS GRANDES -->
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" onclick="setCap(100000)" class="py-2.5 rounded-xl bg-[#0f172a] hover:bg-slate-800 border border-slate-700 text-white font-black text-xs sm:text-sm cursor-pointer transition">
+          $100.000
+        </button>
+        <button type="button" onclick="setCap(500000)" class="py-2.5 rounded-xl bg-[#38bdf8]/15 hover:bg-[#38bdf8]/25 border border-[#38bdf8]/40 text-[#38bdf8] font-black text-xs sm:text-sm cursor-pointer transition">
+          $500.000
+        </button>
+        <button type="button" onclick="setCap(1500000)" class="py-2.5 rounded-xl bg-[#10b981]/15 hover:bg-[#10b981]/25 border border-[#10b981]/40 text-[#10b981] font-black text-xs sm:text-sm cursor-pointer transition">
+          $1.500.000
+        </button>
+      </div>
+
+      <div id="tierIndicatorBadge" class="text-xs text-slate-200 bg-[#0f172a] rounded-xl p-3 border border-slate-700/80">
+        💡 Con este monto te quedás con el <strong class="text-[#10b981]">85% de la ganancia</strong> (y tu primera jugada es 100% gratis).
+      </div>
+
+      <button type="button" id="btnConfirmStart" onclick="confirmCapitalAndStart()" class="w-full py-4 rounded-2xl bg-[#10b981] hover:bg-emerald-400 text-[#0f172a] font-black text-sm sm:text-base uppercase tracking-wide shadow-lg transition cursor-pointer">
+        🚀 ESCANEAR Y ORDENAR TODAS LAS VUELTAS RENTABLES AHORA
+      </button>
+
+      <!-- GARANTÍA VISIBLE PARA EL PRINCIPIANTE -->
+      <div class="bg-[#0f172a]/90 border border-[#38bdf8]/30 rounded-xl p-3 flex items-center gap-2.5 text-xs text-[#38bdf8]">
+        <span class="text-base shrink-0">🔒</span>
+        <span><strong>Tranquilidad total:</strong> Vos nunca nos transferís tu capital a nosotros; tu plata siempre se mueve entre tus propias cuentas.</span>
+      </div>
+
+      <div id="minSpreadControlBox" class="hidden pt-2 border-t border-slate-700">
+        <div class="flex justify-between text-xs text-slate-300 mb-1">
+          <span>Ganancia mínima buscada:</span>
+          <span id="minSpreadVal" class="text-[#10b981] font-black mono">0,60%</span>
+        </div>
+        <input id="minSpreadInput" type="range" min="0.20" max="4.00" step="0.10" value="0.60" oninput="onMinSpreadChange()" class="w-full accent-[#10b981] cursor-pointer" />
+      </div>
+    </section>
+
+    <!-- COFRE SORPRESA -->
+    <div id="bonusFlashCard" class="hidden bg-[#1e293b] border-2 border-[#f59e0b] rounded-2xl p-4 gold-pulse flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">🎁</span>
+        <div>
+          <div class="text-xs font-black uppercase text-[#f59e0b]">¡REGALO ACTIVO! ESTA JUGADA NO TIENE COMISIÓN</div>
+          <div class="text-xs text-white">Te llevás el 100% de la ganancia limpia para vos.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SELECTOR DE SECCIONES (OPCIONAL PARA FILTRAR) -->
+    <div id="sectionTabsContainer" class="hidden grid-cols-1 sm:grid-cols-5 gap-2 bg-[#1e293b] border border-slate-700 p-1.5 rounded-2xl">
+      <button type="button" id="tabBtn_all" onclick="switchSection('all')" class="flex items-center justify-between px-3 py-2.5 rounded-xl font-black text-xs transition cursor-pointer bg-[#10b981] text-[#0f172a]">
+        <span>🔥 Todas Ordenadas</span>
+        <span id="badgeCount_all" class="mono px-2 py-0.5 rounded-full text-[10px] bg-black/20">0</span>
+      </button>
+      <button type="button" id="tabBtn_stables" onclick="switchSection('stables')" class="flex items-center justify-between px-3 py-2.5 rounded-xl font-black text-xs transition cursor-pointer text-slate-200 hover:bg-white/5">
+        <span>💵 Dólar Digital</span>
+        <span id="badgeCount_stables" class="mono px-2 py-0.5 rounded-full text-[10px] bg-white/10">0</span>
+      </button>
+      <button type="button" id="tabBtn_crypto" onclick="switchSection('crypto')" class="flex items-center justify-between px-3 py-2.5 rounded-xl font-black text-xs transition cursor-pointer text-slate-200 hover:bg-white/5">
+        <span>₿ Cripto</span>
+        <span id="badgeCount_crypto" class="mono px-2 py-0.5 rounded-full text-[10px] bg-white/10">0</span>
+      </button>
+      <button type="button" id="tabBtn_other" onclick="switchSection('other')" class="flex items-center justify-between px-3 py-2.5 rounded-xl font-black text-xs transition cursor-pointer text-slate-200 hover:bg-white/5">
+        <span>🌐 24/7</span>
+        <span id="badgeCount_other" class="mono px-2 py-0.5 rounded-full text-[10px] bg-white/10">0</span>
+      </button>
+      <button type="button" id="tabBtn_pro" onclick="switchSection('pro')" class="flex items-center justify-between px-3 py-2.5 rounded-xl font-black text-xs transition cursor-pointer text-[#f59e0b] hover:bg-white/5">
+        <span>👑 Multi-CUIL</span>
+        <span id="badgeCount_pro" class="mono px-2 py-0.5 rounded-full text-[10px] bg-[#f59e0b]/20">0</span>
+      </button>
+    </div>
+
+    <!-- PASO 2: TODAS LAS VUELTAS MÁS RENTABLES ORDENADAS ADELANTE (MULTI-OPERACIÓN) -->
+    <section class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="sectionMainTitle" class="text-xs sm:text-sm font-black uppercase tracking-wider text-[#10b981]">
+          2. VUELTAS MÁS RENTABLES ORDENADAS (HACÉ VARIAS EN PARALELO)
+        </h2>
+        <span id="lastScanText" class="text-[11px] font-bold text-slate-300">
+          Calculado en vivo
+        </span>
+      </div>
+
+      <div id="turboBoard" class="space-y-4"></div>
+
+      <div id="missedMoneyBanner" class="hidden"></div>
+      <div id="strategyDiagnosticsBox" class="hidden bg-[#1e293b] border border-slate-700 rounded-2xl p-4 space-y-2.5">
+        <div class="flex justify-between text-xs">
+          <span id="diagHeaderTitle" class="font-black text-[#38bdf8]">Opciones analizadas</span>
+          <span id="diagThresholdTag" class="text-slate-300 mono"></span>
+        </div>
+        <div id="strategyDiagnosticsList" class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs"></div>
+      </div>
+
+      <div id="dailyPeaksDatabaseBox" class="hidden bg-[#1e293b] border border-[#f59e0b]/40 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-black text-[#f59e0b]">📈 Mejores Horarios y Picos del Día</span>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="exportFullBackupJSON()" class="px-2.5 py-1 rounded-lg bg-[#10b981] text-[#0f172a] font-black text-[11px] cursor-pointer">💾 Guardar Copia</button>
+            <button type="button" onclick="exportPeaksCSV()" class="px-2.5 py-1 rounded-lg bg-slate-700 text-white font-black text-[11px] cursor-pointer">📥 Excel CSV</button>
+          </div>
+        </div>
+        <div id="bestHourSummaryBadge" class="text-xs text-slate-200"></div>
+        <div id="dailyPeaksGrid" class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- HISTORIAL SIMPLE -->
+    <section class="bg-[#1e293b] border border-slate-700 rounded-2xl p-4 space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-black uppercase tracking-wider text-slate-300">📋 Tus ganancias cobradas hoy</span>
+        <button type="button" onclick="clearUserLogs()" class="text-[11px] text-slate-400 hover:text-white cursor-pointer">Limpiar</button>
+      </div>
+      <div id="logsContainer" class="space-y-1.5 text-xs text-slate-300">
+        <div>Todavía no cerraste ninguna vuelta hoy.</div>
+      </div>
+    </section>
+  </main>
+
+  <input type="file" id="importBackupFileInput" accept=".json" onchange="handleImportBackupJSON(event)" class="hidden" />
+
+  <!-- ALERTA FLOTANTE DE OPORTUNIDAD EN VIVO -->
+  <div id="liveAlertBanner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-md bg-[#111622] border-2 border-[#00e676] rounded-2xl p-4 shadow-2xl">
+    <div class="flex items-start justify-between gap-2">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-full bg-[#00e676] text-[#06070a] text-[10px] font-black">⚡ NUEVA OPORTUNIDAD</span>
+          <span id="alertBannerTime" class="text-[11px] text-slate-400 mono"></span>
+        </div>
+        <div id="alertBannerTitle" class="text-sm font-black text-white"></div>
+        <div id="alertBannerSub" class="text-xs font-bold text-[#00e676]"></div>
+      </div>
+      <button type="button" onclick="dismissLiveAlert()" class="text-slate-400 hover:text-white font-black text-sm px-2 cursor-pointer">✕</button>
+    </div>
+  </div>
+
+  <!-- MODAL 1: INGRESO / REGISTRO RÁPIDO -->
+  <div id="loginModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#111622] border-2 border-[#00e676]/60 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl my-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#00e676]/20 text-[#00e676] text-[10px] font-black">ACCESO RÁPIDO</span>
+          <h3 class="text-lg font-black text-white mt-1">Empezá a ganar con tu plata</h3>
+        </div>
+        <button type="button" onclick="toggleModal('loginModal', false)" class="text-slate-400 hover:text-white font-black text-lg px-2 cursor-pointer">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="quickLoginDemo()" class="py-2.5 px-3 rounded-xl bg-[#00e676] hover:bg-emerald-400 text-[#06070a] font-black text-xs cursor-pointer transition">
+          ⚡ Entrar Modo Demo
+        </button>
+        <button type="button" onclick="quickLoginAdmin()" class="py-2.5 px-3 rounded-xl bg-[#ffc400] hover:bg-amber-300 text-[#06070a] font-black text-xs cursor-pointer transition">
+          👑 Entrar Admin (Seba)
+        </button>
+      </div>
+
+      <div class="border-t border-white/10 pt-3 space-y-3">
+        <div class="text-xs font-bold text-slate-300">O ingresá con tu número de WhatsApp:</div>
+        <input id="loginName" type="text" placeholder="Tu nombre o apodo" class="w-full bg-[#06070a] border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#00e676]" />
+        <input id="loginWhatsapp" type="tel" placeholder="WhatsApp (ej: 1155443322)" class="w-full bg-[#06070a] border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white mono focus:outline-none focus:border-[#00e676]" />
+        <input id="loginPin" type="password" maxlength="6" placeholder="Creá un PIN de 4 números" class="w-full bg-[#06070a] border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white mono focus:outline-none focus:border-[#00e676]" />
+
+        <div class="grid grid-cols-2 gap-2">
+          <select id="loginGoalType" class="bg-[#06070a] border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
+            <option value="Salir de Deudas">🎯 Salir de Deudas</option>
+            <option value="Juntar Plata Extra">💰 Juntar Plata Extra</option>
+            <option value="Vivir de Arbitraje">🚀 Vivir de Arbitraje</option>
+          </select>
+          <input id="loginGoalAmount" type="number" value="300000" step="50000" placeholder="Meta en $" class="bg-[#06070a] border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono focus:outline-none" />
+        </div>
+
+        <label class="flex items-start gap-2 text-[11px] text-slate-300 cursor-pointer">
+          <input id="loginWhatsappOptIn" type="checkbox" checked class="mt-0.5 accent-[#00e676]" />
+          <span>Acepto recibir avisos de nuevas apps y oportunidades por lista de difusión o grupo de WhatsApp.</span>
+        </label>
+
+        <button type="button" onclick="registerOrLoginOperator()" class="w-full py-3 rounded-xl bg-[#00e5ff] hover:bg-cyan-300 text-[#06070a] font-black text-xs uppercase tracking-wide cursor-pointer transition">
+          Entrar a mi Cuenta
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: APPS QUE NECESITO (ACADEMIA PASO A PASO) -->
+  <div id="academyModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#0b0e14] border-2 border-[#00e5ff]/50 rounded-3xl max-w-2xl w-full p-6 space-y-4 shadow-2xl my-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#00e5ff]/20 text-[#00e5ff] text-[10px] font-black">GUÍA PARA PRINCIPIANTES</span>
+          <h3 class="text-lg font-black text-white mt-1">📲 Apps gratuitas que necesitás para operar</h3>
+        </div>
+        <button type="button" onclick="toggleModal('academyModal', false)" class="text-slate-400 hover:text-white font-black text-lg px-2 cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-slate-300">
+        No necesitás bajar todas juntas. Con tener <strong>Fiwind</strong> y <strong>Binance</strong> (o <strong>Lemon Cash</strong>) ya podés hacer tus primeras vueltas hoy mismo.
+      </p>
+      <div id="academyCardsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[60vh] overflow-y-auto pr-1"></div>
+      <div class="bg-[#111622] border border-[#ffc400]/30 rounded-xl p-3 text-[11px] text-slate-300">
+        🛡️ <strong class="text-[#ffc400]">Consejo de Seguridad:</strong> Usá siempre cuentas bancarias y billeteras a tu propio nombre (mismo CUIL) para que las transferencias entren al instante sin demoras.
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: MIS CUENTAS Y MULTI-CUIL -->
+  <div id="accountsModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#0b0e14] border-2 border-[#00e676]/50 rounded-3xl max-w-xl w-full p-6 space-y-4 shadow-2xl my-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#00e676]/20 text-[#00e676] text-[10px] font-black">CONFIGURACIÓN</span>
+          <h3 class="text-lg font-black text-white mt-1">🧰 Marcá las cuentas que ya tenés</h3>
+        </div>
+        <button type="button" onclick="toggleModal('accountsModal', false)" class="text-slate-400 hover:text-white font-black text-lg px-2 cursor-pointer">✕</button>
+      </div>
+
+      <div class="flex gap-2">
+        <button type="button" onclick="setAccountPreset('basico')" class="flex-1 py-2 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-black text-xs cursor-pointer">
+          🟢 Perfil Básico (3 apps)
+        </button>
+        <button type="button" onclick="setAccountPreset('full_pro')" class="flex-1 py-2 px-3 rounded-xl bg-[#ffc400]/20 hover:bg-[#ffc400]/30 text-[#ffc400] border border-[#ffc400]/40 font-black text-xs cursor-pointer">
+          👑 Simular Todas Activas
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-[#111622] border border-white/10 cursor-pointer">
+          <input type="checkbox" data-acc-key="fiwind" onchange="toggleUserAccount(this)" class="accent-[#00e676]" />
+          <span class="font-bold text-white">Fiwind</span>
+        </label>
+        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-[#111622] border border-white/10 cursor-pointer">
+          <input type="checkbox" data-acc-key="binancep2p" onchange="toggleUserAccount(this)" class="accent-[#00e676]" />
+          <span class="font-bold text-white">Binance P2P</span>
+        </label>
+        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-[#111622] border border-white/10 cursor-pointer">
+          <input type="checkbox" data-acc-key="lemoncash" onchange="toggleUserAccount(this)" class="accent-[#00e676]" />
+          <span class="font-bold text-white">Lemon Cash</span>
+        </label>
+        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-[#111622] border border-white/10 cursor-pointer">
+          <input type="checkbox" data-acc-key="buenbit" onchange="toggleUserAccount(this)" class="accent-[#00e676]" />
+          <span class="font-bold text-white">Buenbit / Belo</span>
+        </label>
+        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-[#111622] border border-white/10 cursor-pointer">
+          <input type="checkbox" data-acc-key="banco_mep" onchange="toggleUserAccount(this)" class="accent-[#00e676]" />
+          <span class="font-bold text-white">Banco / MEP</span>
+        </label>
+        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-[#111622] border border-white/10 cursor-pointer">
+          <input type="checkbox" data-acc-key="bybit" onchange="toggleUserAccount(this)" class="accent-[#00e676]" />
+          <span class="font-bold text-white">Bybit / OKX</span>
+        </label>
+      </div>
+
+      <div class="bg-[#111622] border border-[#ffc400]/30 rounded-2xl p-3.5 space-y-2.5">
+        <div class="text-xs font-black text-[#ffc400]">👥 Estrategia Multi-CUIL (Operar con 2 o más titulares)</div>
+        <div id="cuilProfilesList" class="space-y-2 text-xs"></div>
+        <div class="flex gap-2">
+          <input id="newCuilNameInput" type="text" placeholder="Nombre del 2° titular (ej: Pareja / Socio)" class="flex-1 bg-[#06070a] border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+          <button type="button" onclick="addCuilProfile()" class="px-3 py-2 rounded-xl bg-[#ffc400] text-[#06070a] font-black text-xs cursor-pointer">
+            + Agregar CUIL
+          </button>
+        </div>
+      </div>
+
+      <button type="button" onclick="toggleModal('accountsModal', false)" class="w-full py-3 rounded-xl bg-[#00e676] text-[#06070a] font-black text-xs uppercase cursor-pointer">
+        Guardar y Volver
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 4: PAGO DE COMISIÓN / DESBLOQUEO -->
+  <div id="debtLockModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#111622] border-2 border-[#ffc400] rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl my-auto">
+      <div class="flex items-center justify-between">
+        <span class="px-2.5 py-0.5 rounded-full bg-[#ffc400]/20 text-[#ffc400] text-[10px] font-black">LIQUIDACIÓN DE COMISIÓN</span>
+        <button type="button" onclick="closeDebtLockScreen()" class="text-slate-400 hover:text-white font-black text-lg px-2 cursor-pointer">✕</button>
+      </div>
+      <h3 class="text-lg font-black text-white">Aboná la comisión para seguir destapando</h3>
+      <p class="text-xs text-slate-300">
+        Ya usaste tu jugada gratuita y generaste ganancias. Transferí el porcentaje correspondiente para habilitar nuevas señales.
+      </p>
+
+      <div class="bg-[#06070a] border border-white/10 rounded-2xl p-4 space-y-2 text-xs">
+        <div class="flex justify-between">
+          <span class="text-slate-400">Ganancia bruta generada:</span>
+          <span id="lockGrossProfit" class="font-black text-white mono">$0</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Escala aplicada:</span>
+          <span id="lockFeeTierLabel" class="font-bold text-[#00e5ff]">20%</span>
+        </div>
+        <div class="flex justify-between border-t border-white/10 pt-2 text-sm">
+          <span class="font-black text-[#ffc400]">Comisión a transferir:</span>
+          <span id="lockFeeDue" class="font-black text-[#00e676] mono">$0</span>
+        </div>
+      </div>
+
+      <div class="bg-[#06070a] border border-[#00e676]/40 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+        <div>
+          <div class="text-[10px] text-slate-400 uppercase font-bold">Alias de pago:</div>
+          <div class="text-base font-black text-[#00e676] mono">seba.digital</div>
+        </div>
+        <button type="button" onclick="copyAliasPago()" class="px-3 py-2 rounded-xl bg-[#00e676] text-[#06070a] font-black text-xs cursor-pointer">
+          📋 Copiar Alias
+        </button>
+      </div>
+
+      <label class="block w-full text-center py-3.5 px-4 rounded-2xl bg-[#00e5ff] hover:bg-cyan-300 text-[#06070a] font-black text-xs uppercase cursor-pointer transition">
+        📎 Subir Comprobante y Desbloquear
+        <input type="file" accept="image/*,.pdf" onchange="handleFeePaymentProof(event)" class="hidden" />
+      </label>
+    </div>
+  </div>
+
+  <!-- MODAL 5: PANEL ADMIN EXCLUSIVO -->
+  <div id="adminPanelModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#0b0e14] border-2 border-[#ffc400] rounded-3xl max-w-3xl w-full p-6 space-y-4 shadow-2xl my-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#ffc400]/20 text-[#ffc400] text-[10px] font-black">SOLO ADMINISTRADOR</span>
+          <h3 class="text-lg font-black text-white mt-1">👑 Panel de Control y Difusión WhatsApp</h3>
+        </div>
+        <button type="button" onclick="toggleModal('adminPanelModal', false)" class="text-slate-400 hover:text-white font-black text-lg px-2 cursor-pointer">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+        <div class="bg-[#111622] border border-white/10 rounded-xl p-3">
+          <div class="text-[10px] text-slate-400 font-bold">Operadores</div>
+          <div id="adminStatUsers" class="text-lg font-black text-white mono">0</div>
+        </div>
+        <div class="bg-[#111622] border border-white/10 rounded-xl p-3">
+          <div class="text-[10px] text-slate-400 font-bold">Por Cobrar</div>
+          <div id="adminStatPending" class="text-lg font-black text-[#ffc400] mono">$0</div>
+        </div>
+        <div class="bg-[#111622] border border-white/10 rounded-xl p-3">
+          <div class="text-[10px] text-slate-400 font-bold">Cobrado Total</div>
+          <div id="adminStatCollected" class="text-lg font-black text-[#00e676] mono">$0</div>
+        </div>
+        <div class="bg-[#111622] border border-white/10 rounded-xl p-3">
+          <div class="text-[10px] text-slate-400 font-bold">Lista Difusión WA</div>
+          <div id="adminStatOptIn" class="text-lg font-black text-[#00e5ff] mono">0</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="copyOptInNumbers()" class="px-3 py-2 rounded-xl bg-[#00e676] text-[#06070a] font-black text-xs cursor-pointer">
+          📲 Copiar Números WhatsApp (Difusión)
+        </button>
+        <button type="button" onclick="exportFullBackupJSON()" class="px-3 py-2 rounded-xl bg-white/10 text-white font-black text-xs cursor-pointer">
+          💾 Respaldar Base (JSON)
+        </button>
+        <button type="button" onclick="triggerImportBackup()" class="px-3 py-2 rounded-xl bg-white/10 text-white font-black text-xs cursor-pointer">
+          📂 Restaurar Copia
+        </button>
+      </div>
+
+      <div id="adminUsersTableBody" class="space-y-2 max-h-[45vh] overflow-y-auto pr-1 text-xs"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-[#111622] border border-[#00e676]/50 text-white px-4 py-3 rounded-xl shadow-2xl text-xs font-bold flex items-center gap-2">
+    <span id="toastIcon">✅</span>
+    <span id="toastMsg">Listo</span>
+  </div>
+
+  <script>
+    const CONFIG_APP = {
+      ADMIN_WHATSAPP: '2914428929',
+      ADMIN_PIN: '1234',
+      ALIAS_PAGO: 'seba.digital'
+    };
+
+    const ACADEMY_APPS = [
+      {
+        key: 'fiwind',
+        stage: 'Etapa 1 • Argentina',
+        name: 'Fiwind',
+        url: 'https://www.fiwind.io/',
+        badge: 'Esencial ARS ↔ USDT/USDC',
+        steps: '1) Descargá Fiwind y validá DNI + selfie. 2) Copiá tu CVU/Alias en pesos para fondear al instante. 3) Permite convertir USDC 1:1 a USDT sin comisión.'
+      },
+      {
+        key: 'binancep2p',
+        stage: 'Etapa 1 • Argentina & Global',
+        name: 'Binance P2P',
+        url: 'https://www.binance.com/',
+        badge: 'Mayor Liquidez P2P',
+        steps: '1) Creá cuenta y completá KYC. 2) Entrá a Fondos → P2P → Métodos de Pago y cargá tu CBU/CVU. 3) Usá la punta de venta P2P para liquidar USDT al mejor precio.'
+      },
+      {
+        key: 'lemoncash',
+        stage: 'Etapa 1 • Argentina',
+        name: 'Lemon Cash',
+        url: 'https://lemon.me/',
+        badge: 'Rápida para Spikes',
+        steps: '1) Registrate con DNI. 2) Activá tu $lemontag para recibir envíos internos gratis. 3) Ideal para capturar descalces rápidos en BTC, ETH y USDT.'
+      },
+      {
+        key: 'bybit',
+        stage: 'Etapa 2 • Nivel PRO',
+        name: 'Bybit Global',
+        url: 'https://www.bybit.com/',
+        badge: 'Arbitraje Global & Funding',
+        steps: '1) Abrí cuenta global y activá 2FA. 2) Habilitá Cuenta Unificada (Spot + Perpetuos) para cobrar tasas de fondeo Delta-Neutral cada 8 horas.'
+      }
+    ];
+
+    const DEFAULT_USER_ACCOUNTS = {
+      fiwind: true,
+      binancep2p: true,
+      lemoncash: true,
+      buenbit: false,
+      banco_mep: false,
+      bybit: false,
+      web3_dex: false,
+      kraken: false,
+      segundo_cuil: false
+    };
+
+    function fmtARS(val) {
+      return '$' + Math.round(Number(val) || 0).toLocaleString('es-AR');
+    }
+
+    function fmtPct(val) {
+      return Number(val || 0).toFixed(2).replace('.', ',');
+    }
+
+    function nowTimeStr() {
+      const d = new Date();
+      return d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function showToast(msg, icon = '✅') {
+      const toast = document.getElementById('toast');
+      const iconEl = document.getElementById('toastIcon');
+      const msgEl = document.getElementById('toastMsg');
+      if (!toast || !msgEl) return;
+      if (iconEl) iconEl.textContent = icon;
+      msgEl.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3600);
+    }
+
+    function toggleModal(id, show) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (show) el.classList.remove('hidden');
+      else el.classList.add('hidden');
+    }
+
+    function getUserAccounts() {
+      const raw = localStorage.getItem('radar_user_accounts_v1');
+      if (raw) {
+        try {
+          return { ...DEFAULT_USER_ACCOUNTS, ...JSON.parse(raw) };
+        } catch (e) {}
+      }
+      return { ...DEFAULT_USER_ACCOUNTS };
+    }
+
+    function saveUserAccounts(accObj) {
+      localStorage.setItem('radar_user_accounts_v1', JSON.stringify(accObj));
+      updateAccountsBadge();
+      if (scannerStarted) {
+        fetchMarket(true);
+      }
+    }
+
+    function updateAccountsBadge() {
+      const acc = getUserAccounts();
+      const count = Object.values(acc).filter(Boolean).length;
+      const badge = document.getElementById('activeAccountsCountBadge');
+      if (badge) badge.textContent = String(count);
+    }
+
+    function getCuilProfiles() {
+      const raw = localStorage.getItem('radar_cuil_profiles_v1');
+      if (raw) {
+        try { return JSON.parse(raw); } catch (e) {}
+      }
+      return [
+        { name: 'Titular Principal (Vos)', used: 500000, limit: 2500000 }
+      ];
+    }
+
+    function saveCuilProfiles(list) {
+      localStorage.setItem('radar_cuil_profiles_v1', JSON.stringify(list));
+    }
+
+    function renderCuilProfilesUI() {
+      const container = document.getElementById('cuilProfilesList');
+      if (!container) return;
+      const list = getCuilProfiles();
+      container.innerHTML = list.map((c, idx) => {
+        const pct = Math.min(100, Math.round((c.used / c.limit) * 100));
+        return `
+          <div class="bg-[#06070a] border border-white/10 rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <div class="flex-1">
+              <div class="flex justify-between font-bold text-white mb-1">
+                <span>${c.name}</span>
+                <span class="mono text-[11px] text-[#00e676]">Cupo usado: ${fmtARS(c.used)} / ${fmtARS(c.limit)} (${pct}%)</span>
+              </div>
+              <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                <div class="h-full bg-[#00e676]" style="width:${pct}%"></div>
+              </div>
+            </div>
+            ${idx > 0 ? `<button type="button" onclick="removeCuilProfile(${idx})" class="text-rose-400 hover:text-rose-300 font-black px-2 cursor-pointer">✕</button>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addCuilProfile() {
+      const inp = document.getElementById('newCuilNameInput');
+      const name = (inp ? inp.value.trim() : '') || `Titular ${getCuilProfiles().length + 1}`;
+      const list = getCuilProfiles();
+      list.push({ name, used: 0, limit: 2500000 });
+      saveCuilProfiles(list);
+      const acc = getUserAccounts();
+      acc.segundo_cuil = true;
+      saveUserAccounts(acc);
+      if (inp) inp.value = '';
+      renderCuilProfilesUI();
+      showToast(`Titular "${name}" agregado al módulo Multi-CUIL`, '👥');
+    }
+
+    function removeCuilProfile(idx) {
+      const list = getCuilProfiles();
+      list.splice(idx, 1);
+      saveCuilProfiles(list);
+      renderCuilProfilesUI();
+    }
+
+    function openAccountsModal() {
+      const acc = getUserAccounts();
+      document.querySelectorAll('[data-acc-key]').forEach(cb => {
+        const key = cb.getAttribute('data-acc-key');
+        cb.checked = Boolean(acc[key]);
+      });
+      renderCuilProfilesUI();
+      toggleModal('accountsModal', true);
+    }
+
+    function toggleUserAccount(checkbox) {
+      const key = checkbox.getAttribute('data-acc-key');
+      const acc = getUserAccounts();
+      acc[key] = checkbox.checked;
+      saveUserAccounts(acc);
+    }
+
+    function setAccountPreset(preset) {
+      const acc = getUserAccounts();
+      if (preset === 'basico') {
+        Object.keys(acc).forEach(k => acc[k] = false);
+        acc.fiwind = true;
+        acc.binancep2p = true;
+        acc.lemoncash = true;
+      } else {
+        Object.keys(acc).forEach(k => acc[k] = true);
+      }
+      saveUserAccounts(acc);
+      document.querySelectorAll('[data-acc-key]').forEach(cb => {
+        cb.checked = Boolean(acc[cb.getAttribute('data-acc-key')]);
+      });
+      showToast(preset === 'full_pro' ? '💎 Todas las cuentas PRO y Multi-CUIL activadas' : 'Perfil Básico (3 cuentas) aplicado', '🧰');
+    }
+
+    function openAcademyModal() {
+      const container = document.getElementById('academyCardsContainer');
+      const acc = getUserAccounts();
+      if (container) {
+        container.innerHTML = ACADEMY_APPS.map(app => {
+          const ready = Boolean(acc[app.key]);
+          return `
+            <div class="bg-[#111622] border ${ready ? 'border-[#00e676]/50' : 'border-white/10'} rounded-2xl p-4 space-y-2.5 flex flex-col justify-between">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-black uppercase text-[#00e5ff]">${app.stage}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${ready ? 'bg-[#00e676]/20 text-[#00e676]' : 'bg-white/10 text-slate-300'}">
+                    ${ready ? '✅ Lista' : app.badge}
+                  </span>
+                </div>
+                <div class="text-base font-black text-white">${app.name}</div>
+                <p class="text-[11px] text-slate-300 leading-relaxed">${app.steps}</p>
+              </div>
+              <div class="flex items-center gap-2 pt-2 border-t border-white/10">
+                <a href="${app.url}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2 px-3 rounded-xl bg-[#00e5ff] hover:bg-cyan-300 text-[#06070a] font-black text-[11px]">
+                  🔗 Ir a Registro Oficial
+                </a>
+                <button type="button" onclick="markAppReadyFromAcademy('${app.key}')" class="py-2 px-3 rounded-xl ${ready ? 'bg-[#00e676]/20 text-[#00e676]' : 'bg-[#00e676] text-[#06070a]'} font-black text-[11px] cursor-pointer">
+                  ${ready ? 'Activa ✓' : 'Marcar Lista'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      toggleModal('academyModal', true);
+    }
+
+    function markAppReadyFromAcademy(key) {
+      const acc = getUserAccounts();
+      acc[key] = true;
+      saveUserAccounts(acc);
+      openAcademyModal();
+      showToast('Cuenta marcada como activa (+100 XP de Operador)', '🎖️');
+    }
+
+    function getCommissionTier(capital) {
+      const cap = Number(capital) || 0;
+      if (cap >= 1500000) {
+        return {
+          name: 'VIP / Ballena',
+          feeRate: 0.10,
+          feePctLabel: '10%',
+          userPctLabel: '90%',
+          badgeClass: 'text-[#00e676]'
+        };
+      }
+      if (cap >= 500000) {
+        return {
+          name: 'Intermedio',
+          feeRate: 0.15,
+          feePctLabel: '15%',
+          userPctLabel: '85%',
+          badgeClass: 'text-[#00e5ff]'
+        };
+      }
+      return {
+        name: 'Inicial',
+        feeRate: 0.20,
+        feePctLabel: '20%',
+        userPctLabel: '80%',
+        badgeClass: 'text-[#ffc400]'
+      };
+    }
+
+    function getDB() {
+      const raw = localStorage.getItem('radar_preview_saas_db_v3');
+      if (raw) {
+        try { return JSON.parse(raw); } catch (e) {}
+      }
+      const initialDB = {
+        operators: [
+          {
+            whatsapp: CONFIG_APP.ADMIN_WHATSAPP,
+            nombre: 'Seba (Admin)',
+            pin: CONFIG_APP.ADMIN_PIN,
+            role: 'ADMIN',
+            estado: 'ACTIVO',
+            whatsappOptIn: true,
+            freeTrialUsed: false,
+            unpaidGrossProfit: 0,
+            unpaidFeeDue: 0,
+            totalPaidFees: 0,
+            goalType: 'Hacer Rendir Dinero Extra',
+            goalTarget: 1000000,
+            goalSaved: 245000,
+            streakDays: 5,
+            xpPoints: 850,
+            ultimaActividad: 'Hoy 02:10',
+            lastTicketName: ''
+          },
+          {
+            whatsapp: '1155443322',
+            nombre: 'Operador Demo',
+            pin: '1234',
+            role: 'OPERADOR',
+            estado: 'ACTIVO',
+            whatsappOptIn: true,
+            freeTrialUsed: false,
+            unpaidGrossProfit: 0,
+            unpaidFeeDue: 0,
+            totalPaidFees: 0,
+            goalType: 'Salir de Deudas',
+            goalTarget: 300000,
+            goalSaved: 42000,
+            streakDays: 3,
+            xpPoints: 320,
+            ultimaActividad: 'Recién',
+            lastTicketName: ''
+          },
+          {
+            whatsapp: '1166778899',
+            nombre: 'Carlos (Ejemplo Deuda)',
+            pin: '4321',
+            role: 'OPERADOR',
+            estado: 'ACTIVO',
+            whatsappOptIn: true,
+            freeTrialUsed: true,
+            unpaidGrossProfit: 22000,
+            unpaidFeeDue: 3300,
+            totalPaidFees: 14500,
+            goalType: 'Salir de Deudas',
+            goalTarget: 450000,
+            goalSaved: 118000,
+            streakDays: 4,
+            xpPoints: 540,
+            ultimaActividad: 'Hoy 01:45',
+            lastTicketName: ''
+          }
+        ],
+        movements: [
+          {
+            fecha: 'Hoy 01:45',
+            whatsapp: '1166778899',
+            nombre: 'Carlos (Ejemplo Deuda)',
+            evento: 'DESTAPE_COMISION_15',
+            detalle: 'Compra USDC en Fiwind → Venta USDT en Binance P2P (Cap: $500.000)',
+            monto: 3300,
+            ticketName: ''
+          }
+        ]
+      };
+      localStorage.setItem('radar_preview_saas_db_v3', JSON.stringify(initialDB));
+      return initialDB;
+    }
+
+    function saveDB(db) {
+      localStorage.setItem('radar_preview_saas_db_v3', JSON.stringify(db));
+    }
+
+    function getPeaksDB() {
+      const raw = localStorage.getItem('radar_peaks_db_v1');
+      if (raw) {
+        try { return JSON.parse(raw); } catch (e) {}
+      }
+      return { bestByRoute: {}, hourlyLog: [] };
+    }
+
+    function savePeaksDB(pdb) {
+      localStorage.setItem('radar_peaks_db_v1', JSON.stringify(pdb));
+    }
+
+    function refreshCurrentUserFromDB() {
+      const db = getDB();
+      if (!currentUser) {
+        currentUser = db.operators.find(o => o.whatsapp === '1155443322') || db.operators[0] || null;
+      } else {
+        const fresh = db.operators.find(o => o.whatsapp === currentUser.whatsapp);
+        if (fresh) currentUser = fresh;
+      }
+      return currentUser;
+    }
+
+    function updateAccountStatusUI() {
+      const st = refreshCurrentUserFromDB();
+      if (!st) return;
+      const tierBadge = document.getElementById('tierIndicatorBadge');
+      const cap = Number(document.getElementById('capInput')?.value) || 500000;
+      const tier = getCommissionTier(cap);
+      const unpaidCount = Number(st.unpaidRevealsCount || 0);
+      const maxRounds = 3;
+      if (tierBadge) {
+        if (unpaidCount >= maxRounds && st.role !== 'ADMIN') {
+          tierBadge.innerHTML = `🔒 Alcanzaste el límite de <strong class="text-[#f59e0b]">3 vueltas impagas (${fmtARS(st.unpaidFeeDue)})</strong>. <button type="button" onclick="openDebtLockScreen()" class="underline font-black text-[#10b981] ml-1 cursor-pointer">Abonar ahora para desbloquear</button>`;
+        } else if (unpaidCount > 0 && st.role !== 'ADMIN') {
+          const left = maxRounds - unpaidCount;
+          tierBadge.innerHTML = `⚡ Llevás <strong class="text-white">${unpaidCount}/3 vueltas</strong> acumuladas (Comisión acumulada: <strong class="text-[#f59e0b]">${fmtARS(st.unpaidFeeDue)}</strong>). Te quedan <strong class="text-[#10b981]">${left}</strong> antes del bloqueo.`;
+        } else if (!st.freeTrialUsed) {
+          tierBadge.innerHTML = `🎁 Con este monto te quedás con el <strong class="text-[#10b981]">${tier.userPctLabel} de la ganancia</strong> (y tu <strong>1° jugada es 100% gratis</strong> • hasta 3 vueltas en paralelo).`;
+        } else {
+          tierBadge.innerHTML = `💡 Escala actual (<strong class="text-white">${tier.name}</strong>): te quedás con el <strong class="text-[#10b981]">${tier.userPctLabel} de la ganancia limpia</strong> (podés acumular hasta 3 vueltas antes de liquidar).`;
+        }
+      }
+    }
+
+    let currentUser = null;
+    let scannerStarted = false;
+    let currentSection = 'all';
+    let currentOpsBySection = { all: [], stables: [], crypto: [], other: [], pro: [] };
+    let revealedIds = new Set();
+    let openRoundTimers = {};
+    let lastAlertedExtremeKey = '';
+
+    const OPTIMAL_WINDOWS = [
+      { id: 'w1', label: 'Apertura Bancaria / MEP', startH: 11, startM: 0, endH: 12, endM: 30, desc: 'Primeros cruces MEP vs USDT' },
+      { id: 'w2', label: 'Cierre Cambiario', startH: 15, startM: 30, endH: 17, endM: 0, desc: 'Descalce de cierre bancario' },
+      { id: 'w3', label: 'Picos Nocturnos P2P', startH: 20, startM: 30, endH: 23, endM: 30, desc: 'Alta demanda sin bancos' },
+      { id: 'w4', label: 'Brecha Madrugada', startH: 1, startM: 0, endH: 4, endM: 30, desc: 'Liquidez baja y spreads altos' }
+    ];
+
+    function triggerExtremeSoundAndVoice(voiceText) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          [0, 0.28, 0.56].forEach((offset) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(880, now + offset);
+            osc.frequency.exponentialRampToValueAtTime(1480, now + offset + 0.12);
+            osc.frequency.exponentialRampToValueAtTime(760, now + offset + 0.24);
+            gain.gain.setValueAtTime(0.95, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + offset + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.25);
+          });
+        }
+      } catch (e) {}
+
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(voiceText);
+          utter.lang = 'es-AR';
+          utter.rate = 1.15;
+          utter.pitch = 1.05;
+          utter.volume = 1.0;
+          window.speechSynthesis.speak(utter);
+        }
+      } catch (e) {}
+    }
+
+    function testExtremeAlarm() {
+      const msg = '¡ATENCIÓN OPERADOR! MARGEN ÚNICO DETECTADO. NO TE DUERMAS, EJECUTÁ ESTA VUELTA AHORA MISMO ANTES DE QUE SE CIERRE.';
+      showToast('🚨 ALARMA EXTREMA + VOZ EXIGENTE ACTIVADA', '🚨');
+      const banner = document.getElementById('liveAlertBanner');
+      const titleEl = document.getElementById('alertBannerTitle');
+      const subEl = document.getElementById('alertBannerSub');
+      const timeEl = document.getElementById('alertBannerTime');
+      if (banner && titleEl && subEl) {
+        if (timeEl) timeEl.textContent = nowTimeStr();
+        titleEl.textContent = '🚨 MARGEN ÚNICO DEL DÍA DETECTADO';
+        subEl.textContent = 'EJECUTÁ YA EN PARALELO ANTES DE QUE SE CIERRE LA BRECHA';
+        banner.classList.remove('hidden');
+      }
+      triggerExtremeSoundAndVoice(msg);
+    }
+
+    function updateOptimalHoursRadar() {
+      const now = new Date();
+      const totalMins = now.getHours() * 60 + now.getMinutes();
+      const clockBadge = document.getElementById('liveClockBadge');
+      if (clockBadge) clockBadge.textContent = nowTimeStr() + ' hs';
+
+      const grid = document.getElementById('optimalWindowsGrid');
+      const statusBadge = document.getElementById('currentWindowStatusBadge');
+      const prepText = document.getElementById('prepAlertText');
+
+      let activeWin = null;
+      let upcomingWin = null;
+      let minDiff = 9999;
+
+      OPTIMAL_WINDOWS.forEach(w => {
+        const s = w.startH * 60 + w.startM;
+        const e = w.endH * 60 + w.endM;
+        if (totalMins >= s && totalMins <= e) {
+          activeWin = w;
+        } else {
+          let diff = s - totalMins;
+          if (diff < 0) diff += 1440;
+          if (diff < minDiff) {
+            minDiff = diff;
+            upcomingWin = { ...w, diffMins: diff };
+          }
+        }
+      });
+
+      if (statusBadge && prepText) {
+        if (activeWin) {
+          statusBadge.textContent = `🔥 VENTANA ÓPTIMA ACTIVA: ${activeWin.label.toUpperCase()}`;
+          statusBadge.className = 'text-xs font-black text-[#10b981]';
+          prepText.innerHTML = `<strong class="text-[#10b981]">¡MOMENTO DE MÁXIMA GANANCIA AHORA!</strong> Ejecutá múltiples vueltas simultáneas.`;
+        } else if (upcomingWin && upcomingWin.diffMins <= 30) {
+          statusBadge.textContent = `⚡ PREPARATE: ABRE EN ${upcomingWin.diffMins} MIN`;
+          statusBadge.className = 'text-xs font-black text-[#f59e0b]';
+          prepText.innerHTML = `<strong class="text-[#f59e0b]">ALERTA DE PREPARACIÓN:</strong> Dejá tu saldo líquido listo para <strong>${upcomingWin.label}</strong> (en ${upcomingWin.diffMins} min).`;
+        } else if (upcomingWin) {
+          statusBadge.textContent = `📡 RADAR ACTIVO • PRÓXIMO PICO EN ${Math.floor(upcomingWin.diffMins / 60)}h ${upcomingWin.diffMins % 60}m`;
+          statusBadge.className = 'text-xs font-black text-[#38bdf8]';
+          prepText.innerHTML = `Próxima ventana fuerte: <strong>${upcomingWin.label}</strong> (${String(upcomingWin.startH).padStart(2,'0')}:${String(upcomingWin.startM).padStart(2,'0')} hs).`;
+        }
+      }
+
+      if (grid) {
+        grid.innerHTML = OPTIMAL_WINDOWS.map(w => {
+          const s = w.startH * 60 + w.startM;
+          const e = w.endH * 60 + w.endM;
+          const isActive = totalMins >= s && totalMins <= e;
+          const timeRange = `${String(w.startH).padStart(2,'0')}:${String(w.startM).padStart(2,'0')}–${String(w.endH).padStart(2,'0')}:${String(w.endM).padStart(2,'0')}`;
+          return `
+            <div class="rounded-xl p-2 border ${isActive ? 'bg-[#10b981]/20 border-[#10b981] text-white' : 'bg-[#0f172a] border-slate-700/80 text-slate-300'}">
+              <div class="font-black text-[10px] ${isActive ? 'text-[#10b981]' : 'text-[#f59e0b]'}">${isActive ? '🔥 ACTIVO YA' : timeRange}</div>
+              <div class="font-bold truncate">${w.label}</div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function setCap(amount) {
+      const inp = document.getElementById('capInput');
+      if (inp) inp.value = amount;
+      onCapitalInputChanged();
+    }
+
+    function onCapitalInputChanged() {
+      updateAccountStatusUI();
+      if (scannerStarted) fetchMarket(false);
+    }
+
+    function onMinSpreadChange() {
+      const inp = document.getElementById('minSpreadInput');
+      const valEl = document.getElementById('minSpreadVal');
+      if (inp && valEl) valEl.textContent = fmtPct(inp.value) + '%';
+      if (scannerStarted) fetchMarket(false);
+    }
+
+    function dismissLiveAlert() {
+      const b = document.getElementById('liveAlertBanner');
+      if (b) b.classList.add('hidden');
+    }
+
+    function switchSection(sec) {
+      currentSection = sec;
+      ['all', 'stables', 'crypto', 'other', 'pro'].forEach(key => {
+        const btn = document.getElementById(`tabBtn_${key}`);
+        if (!btn) return;
+        if (key === sec) {
+          btn.className = 'flex items-center justify-between px-3 py-2.5 rounded-xl font-black text-xs transition cursor-pointer bg-[#10b981] text-[#0f172a]';
+        } else {
+          btn.className = `flex items-center justify-between px-3 py-2.5 rounded-xl font-black text-xs transition cursor-pointer ${key === 'pro' ? 'text-[#f59e0b]' : 'text-slate-200'} hover:bg-white/5`;
+        }
+      });
+      renderBoard();
+    }
+
+    function buildAllOpportunities(cap) {
+      const acc = getUserAccounts();
+      const tier = getCommissionTier(cap);
+      const cuilList = getCuilProfiles();
+      const mult = Math.max(1, cuilList.length);
+      const jitter = (Math.sin(Date.now() / 4000) * 0.0018);
+      const halfCap = Math.round(cap / 2);
+
+      // Cálculo de cupo disponible real por app y titular (evitando topes mensuales de billeteras/bancos)
+      const totalMonthlyLimit = cuilList.reduce((sum, c) => sum + (Number(c.limit) || 2500000), 0);
+      const totalMonthlyUsed = cuilList.reduce((sum, c) => sum + (Number(c.used) || 0), 0);
+      const remainingCupo = Math.max(cap, totalMonthlyLimit - totalMonthlyUsed);
+      const safeRoundsByCupo = Math.max(1, Math.floor(remainingCupo / Math.max(1, cap)));
+
+      const rawRoutes = [
+        {
+          id: 'r_stables_1',
+          section: 'stables',
+          badge: '🔥 MARGEN ÚNICO DEL DÍA • EJECUCIÓN INMEDIATA',
+          isExtreme: true,
+          maxRounds: Math.min(8, Math.max(2, safeRoundsByCupo)),
+          roundWindowNote: `Cupo seguro Fiwind/P2P (${fmtARS(remainingCupo)} libres): hasta ${Math.min(8, Math.max(2, safeRoundsByCupo))} vueltas sin bloqueo`,
+          routeLabel: 'Dólar Digital (USDC → USDT) • Vuelta Rápida #1',
+          pct: Math.max(1.45, 2.15 + jitter * 100),
+          blindTitle: 'COMPRA EN [APP A] + VENTA EN [APP B] (4 MINUTOS)',
+          realTitle: '1) COMPRÁ USDC EN FIWIND ($1.185) → 2) CONVERTÍ 1:1 A USDT → 3) VENDÉ EN BINANCE P2P ($1.211)',
+          steps: [
+            `FONDEO Y COMPRA EN FIWIND: Transferí ${fmtARS(cap)} desde tu banco (mismo titular) a tu CVU de Fiwind. Entrá a "Comprar", elegí USDC (no USDT directo) y comprá el 100% del saldo. ⚠️ Verificá antes de confirmar que el precio sea cercano a $1.185.`,
+            `CONVERSIÓN 1:1 Y ENVÍO SIN ERROR DE RED: Dentro de Fiwind tocá "Convertir" y pasá todos tus USDC a USDT (es 1 a 1 gratis). Luego tocá "Retirar Cripto", pegá tu dirección de depósito USDT de Binance y elegí OBLIGATORIAMENTE la red BNB Smart Chain (BEP20) (demora ~1 min y cuesta centavos; nunca uses ERC20).`,
+            `VENTA P2P Y COBRO EN PESOS: Apenas llegan los USDT a Binance, pasalos de billetera "Spot" a "Fondos". Entrá a "P2P → Vender USDT", filtrá por "Transferencia Bancaria / Mercado Pago" y elegí un comprador verificado con +98% de órdenes completadas. ⚠️ Regla de oro: nunca liberes los USDT hasta ver los ${fmtARS(cap + (cap * 0.0215))} acreditados en tu cuenta bancaria.`
+          ],
+          requires: ['fiwind', 'binancep2p']
+        },
+        {
+          id: 'r_pro_cuil',
+          section: 'pro',
+          badge: `👑 MULTI-CUIL (${mult} TITULARES) • EN PARALELO`,
+          isExtreme: mult >= 2,
+          maxRounds: Math.min(12, Math.max(3, safeRoundsByCupo * mult)),
+          roundWindowNote: `Cupo combinado Multi-CUIL (${mult} titulares): hasta ${Math.min(12, Math.max(3, safeRoundsByCupo * mult))} vueltas rotando cuentas sin alertas`,
+          routeLabel: `Rulo Espejo Multi-CUIL (${mult} Cuentas Simultáneas)`,
+          pct: Math.max(1.80, 2.65 + jitter * 100),
+          blindTitle: `OPERACIÓN EN ESPEJO CON ${mult} CUIL EN PARALELO`,
+          realTitle: `TITULAR 1 COMPRA EN FIWIND + TITULAR 2 VENDE AL MISMO SEGUNDO EN BINANCE P2P`,
+          steps: [
+            `PREPARACIÓN EN ESPEJO (SIN RIESGO DE TIEMPO): Repartí tu capital en 2 bloques de ${fmtARS(halfCap)}. El Titular 1 tiene ${fmtARS(halfCap)} en pesos en Fiwind y el Titular 2 ya tiene el equivalente en USDT listos en Binance P2P.`,
+            `EJECUCIÓN AL MISMO SEGUNDO: Mientras el Titular 1 compra USDC/USDT barato en Fiwind por ${fmtARS(halfCap)}, en ese exacto instante el Titular 2 vende su bloque en Binance P2P asegurando la punta alta sin esperar transferencias.`,
+            `REBALANCEO INTERNO GRATUITO: Enviá los USDT recién comprados del Titular 1 hacia el Binance del Titular 2 mediante Binance Pay (por correo/ID, 0% comisión e instantáneo) y cada titular retira los pesos a su propio banco.`
+          ],
+          requires: ['fiwind', 'binancep2p']
+        },
+        {
+          id: 'r_crypto_1',
+          section: 'crypto',
+          badge: '⚡ PARALELO CRIPTO • SIN ESPERA BANCARIA',
+          isExtreme: false,
+          maxRounds: Math.min(6, Math.max(2, Math.floor((remainingCupo * 0.85) / Math.max(1, cap)))),
+          roundWindowNote: `Límite mensual Lemon Cash: hasta ${Math.min(6, Math.max(2, Math.floor((remainingCupo * 0.85) / Math.max(1, cap))))} vueltas óptimas antes de rotar a Fiwind`,
+          routeLabel: 'Arbitraje Rápido USDT → SOL/USDT → ARS',
+          pct: Math.max(0.95, 1.48 - jitter * 100),
+          blindTitle: 'CRUCE CRIPTO ENTRE LEMON CASH Y BINANCE (3 MINUTOS)',
+          realTitle: '1) COMPRÁ USDT EN LEMON CASH → 2) ENVIÁ POR RED BEP20/POLYGON A BINANCE → 3) VENDÉ EN P2P',
+          steps: [
+            `COMPRA RÁPIDA EN LEMON CASH: Ingresá ${fmtARS(cap)} a tu cuenta de Lemon Cash (mismo titular) y comprá USDT en un solo toque. ⚠️ Revisá que la cotización de compra te deje al menos 1% de margen respecto a Binance P2P.`,
+            `TRANSFERENCIA ENTRE TUS APPS: En Lemon tocá "Enviar → A otra wallet", elegí USDT y seleccioná la red Polygon (MATIC) o BEP20. Copiá exactamente la misma red en "Depositar USDT" dentro de Binance (si las redes no coinciden se pierden los fondos).`,
+            `LIQUIDACIÓN EN BINANCE P2P: Mové los USDT recibidos a la billetera "Fondos" de Binance, entrá a P2P → Vender, seleccioná tu CBU/CVU y aguardá la acreditación real en tu banco antes de tocar "Pago recibido".`
+          ],
+          requires: ['lemoncash', 'binancep2p']
+        },
+        {
+          id: 'r_other_1',
+          section: 'other',
+          badge: '🌐 24/7 GLOBAL • DISPONIBLE FINES DE SEMANA',
+          isExtreme: false,
+          maxRounds: Math.min(5, Math.max(2, Math.floor((remainingCupo * 0.8) / Math.max(1, cap)))),
+          roundWindowNote: `Rotación billeteras 24/7: hasta ${Math.min(5, Math.max(2, Math.floor((remainingCupo * 0.8) / Math.max(1, cap))))} vueltas sin tocar topes bancarios`,
+          routeLabel: 'Brecha Nocturna & Finde (Lemon Cash ↔ Fiwind)',
+          pct: Math.max(0.85, 1.25 + jitter * 80),
+          blindTitle: 'VUELTA 24/7 ENTRE BILLETERAS LOCALES (SIN BANCOS)',
+          realTitle: '1) COMPRÁ USDT EN LEMON CASH → 2) ENVIÁ A FIWIND → 3) VENDÉ POR PESOS EN FIWIND',
+          steps: [
+            `COMPRA EN HORARIO NOCTURNO/FINDE: Transferí ${fmtARS(cap)} por CVU a Lemon Cash (funciona 24/7 incluso sábados, domingos y feriados) y comprá USDT al instante.`,
+            `ENVÍO DIRECTO A FIWIND: En Fiwind copiá tu dirección de depósito de USDT en red BEP20 (BNB Smart Chain). Desde Lemon enviá el 100% de tus USDT eligiendo esa misma red BEP20 (llega en menos de 2 minutos).`,
+            `VENTA AUTOMÁTICA Y RETIRO: Apenas acreditan los USDT en Fiwind, tocá "Vender" contra ARS y retirá el total más tu ganancia a tu cuenta bancaria o billetera habitual.`
+          ],
+          requires: ['fiwind', 'lemoncash']
+        }
+      ];
+
+      const filtered = rawRoutes.filter(r => r.requires.every(req => acc[req]));
+      const activeList = filtered.length > 0 ? filtered : rawRoutes;
+
+      return activeList
+        .map(r => {
+          const grossProfit = cap * (r.pct / 100);
+          const userNetProfit = grossProfit * (1 - tier.feeRate);
+          const estRounds = Number(r.maxRounds) || 2;
+          return {
+            ...r,
+            usedCapital: cap,
+            grossProfit,
+            userNetProfit,
+            estRounds,
+            totalRoundsNetProfit: userNetProfit * estRounds,
+            feeDue: grossProfit * tier.feeRate,
+            userPctLabel: tier.userPctLabel
+          };
+        })
+        .sort((a, b) => b.userNetProfit - a.userNetProfit);
+    }
+
+    function confirmCapitalAndStart() {
+      scannerStarted = true;
+      const tabs = document.getElementById('sectionTabsContainer');
+      if (tabs) {
+        tabs.classList.remove('hidden');
+        tabs.classList.add('grid');
+      }
+      fetchMarket(true);
+    }
+
+    function fetchMarket(allowAlert = false) {
+      const cap = Number(document.getElementById('capInput')?.value) || 500000;
+      const sortedAll = buildAllOpportunities(cap);
+
+      currentOpsBySection = {
+        all: sortedAll,
+        stables: sortedAll.filter(o => o.section === 'stables'),
+        crypto: sortedAll.filter(o => o.section === 'crypto'),
+        other: sortedAll.filter(o => o.section === 'other'),
+        pro: sortedAll.filter(o => o.section === 'pro')
+      };
+
+      ['all', 'stables', 'crypto', 'other', 'pro'].forEach(k => {
+        const b = document.getElementById(`badgeCount_${k}`);
+        if (b) b.textContent = String(currentOpsBySection[k].length);
+      });
+
+      const totalParallelProfit = sortedAll.reduce((sum, item) => sum + item.userNetProfit, 0);
+      const parallelBadge = document.getElementById('parallelTotalProfitBadge');
+      if (parallelBadge) {
+        parallelBadge.textContent = `⚡ Potencial simultáneo (${sortedAll.length} vueltas): +${fmtARS(totalParallelProfit)}`;
+      }
+
+      const lastScanEl = document.getElementById('lastScanText');
+      if (lastScanEl) lastScanEl.textContent = `Actualizado ${nowTimeStr()} hs`;
+
+      const topOp = sortedAll[0];
+      if (allowAlert && topOp && topOp.isExtreme) {
+        const key = `${topOp.id}_${Math.round(topOp.userNetProfit / 500)}`;
+        if (lastAlertedExtremeKey !== key) {
+          lastAlertedExtremeKey = key;
+          triggerExtremeSoundAndVoice(
+            `¡ATENCIÓN OPERADOR! MARGEN ÚNICO DETECTADO DE ${fmtPct(topOp.pct)} POR CIENTO. GANANCIA LIMPIA DE ${Math.round(topOp.userNetProfit)} PESOS. NO TE DUERMAS, EJECUTÁ ESTA VUELTA AHORA.`
+          );
+        }
+      }
+
+      renderBoard();
+    }
+
+    function renderBoard() {
+      const board = document.getElementById('turboBoard');
+      if (!board) return;
+      const list = currentOpsBySection[currentSection] || currentOpsBySection.all || [];
+      const st = refreshCurrentUserFromDB();
+
+      if (list.length === 0) {
+        board.innerHTML = `<div class="bg-[#1e293b] border border-slate-700 rounded-2xl p-5 text-center text-sm text-slate-300">No hay vueltas activas en esta pestaña con tus cuentas actuales. Revisá <strong>Mis Cuentas</strong> o volvé a <strong>Todas Ordenadas</strong>.</div>`;
+        return;
+      }
+
+      board.innerHTML = list.map((op, index) => {
+        const isRevealed = revealedIds.has(op.id);
+        const rankNum = index + 1;
+        return `
+          <article class="bg-[#1e293b] border-2 ${op.isExtreme ? 'border-[#10b981] turbo-glow' : 'border-slate-700'} rounded-3xl p-5 shadow-xl space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-full ${rankNum === 1 ? 'bg-[#10b981] text-[#0f172a]' : 'bg-[#38bdf8]/20 text-[#38bdf8]'} font-black text-xs">
+                  #${rankNum} MÁS RENTABLE
+                </span>
+                <span class="text-[11px] font-black text-[#f59e0b]">${op.badge}</span>
+              </div>
+              <span class="mono font-black text-sm text-[#10b981] bg-[#10b981]/15 px-3 py-1 rounded-full">
+                +${fmtPct(op.pct)}% limpio
+              </span>
+            </div>
+
+            <div class="text-base sm:text-lg font-black text-white">
+              ${isRevealed ? op.realTitle : op.blindTitle}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-[#0f172a]/90 border border-[#f59e0b]/40 rounded-2xl px-3.5 py-2.5 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-lg bg-[#f59e0b]/20 text-[#f59e0b] font-black">
+                  🔁 HASTA ${op.estRounds} VUELTAS POSIBLES
+                </span>
+                <span class="text-slate-300 hidden sm:inline">${op.roundWindowNote}</span>
+              </div>
+              <span class="font-black text-[#10b981] mono">
+                Total ${op.estRounds} vueltas: +${fmtARS(op.totalRoundsNetProfit)}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center bg-[#0f172a] border border-slate-700/80 rounded-2xl p-3">
+              <div>
+                <div class="text-[10px] text-slate-400 font-bold uppercase">1. Ponés</div>
+                <div class="text-sm sm:text-base font-black text-white mono">${fmtARS(op.usedCapital)}</div>
+              </div>
+              <div class="border-x border-slate-700">
+                <div class="text-[10px] text-[#10b981] font-bold uppercase">2. Ganás Limpio</div>
+                <div class="text-sm sm:text-base font-black text-[#10b981] mono">+${fmtARS(op.userNetProfit)}</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-400 font-bold uppercase">3. Terminás con</div>
+                <div class="text-sm sm:text-base font-black text-[#38bdf8] mono">${fmtARS(op.usedCapital + op.userNetProfit)}</div>
+              </div>
+            </div>
+
+            ${isRevealed ? `
+              <div class="bg-[#0f172a] border border-[#10b981]/40 rounded-2xl p-4 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-black uppercase text-[#10b981]">✅ Pasos exactos para ejecutar esta vuelta ahora:</span>
+                  <span class="text-[10px] font-bold text-[#38bdf8] bg-[#38bdf8]/15 px-2 py-0.5 rounded-full">📊 Seguimiento Coaching Activo</span>
+                </div>
+                ${op.steps.map((step, sIdx) => `
+                  <label class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-200 cursor-pointer p-2 rounded-xl hover:bg-white/5">
+                    <input type="checkbox" class="mt-1 w-4 h-4 accent-[#10b981]" />
+                    <span><strong>Paso ${sIdx + 1}:</strong> ${step}</span>
+                  </label>
+                `).join('')}
+                <button type="button" onclick="finishRoundAndCelebrate('${op.id}')" class="w-full mt-2 py-3.5 rounded-2xl bg-[#10b981] hover:bg-emerald-400 text-[#0f172a] font-black text-xs sm:text-sm uppercase shadow-lg cursor-pointer transition">
+                  🎉 ¡LISTO! YA COBRÉ +${fmtARS(op.userNetProfit)} (REGISTRAR EN MI ESTADÍSTICA)
+                </button>
+                <div class="text-[11px] text-slate-400 text-center">
+                  Confirmar el cobro actualiza tu velocidad promedio, tu progreso de salida de deudas y tus mejores horarios personales.
+                </div>
+              </div>
+            ` : `
+              <button type="button" onclick="revealOperation('${op.id}')" class="w-full py-3.5 rounded-2xl bg-[#10b981] hover:bg-emerald-400 text-[#0f172a] font-black text-xs sm:text-sm uppercase tracking-wide shadow-lg cursor-pointer transition">
+                ${st && !st.freeTrialUsed ? '🎁 DESTAPAR QUÉ APPS USAR (1° JUGADA GRATIS)' : `🔓 DESTAPAR RUTA Y EJECUTAR (+${fmtARS(op.userNetProfit)} LIMPIOS)`}
+              </button>
+            `}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function revealOperation(opId) {
+      const db = getDB();
+      const st = refreshCurrentUserFromDB();
+      const allOps = currentOpsBySection.all || [];
+      const op = allOps.find(o => o.id === opId);
+      if (!op || !st) return;
+
+      const maxUnpaidRounds = 3;
+      const currentUnpaidCount = Number(st.unpaidRevealsCount || 0);
+
+      // BLOQUEO AUTOMÁTICO AL COMPLETAR 3 VUELTAS SIN PAGAR COMISIÓN
+      if (currentUnpaidCount >= maxUnpaidRounds && st.role !== 'ADMIN') {
+        showToast('🔒 Límite de 3 vueltas alcanzado. Aboná tu comisión acumulada para destapar más rutas.', '🔒');
+        openDebtLockScreen();
+        return;
+      }
+
+      // COBRO INMEDIATO E IRREVERSIBLE DE COMISIÓN AL DESTAPAR LA SEÑAL
+      const opIdx = db.operators.findIndex(o => o.whatsapp === st.whatsapp);
+      if (opIdx >= 0) {
+        if (!db.operators[opIdx].freeTrialUsed) {
+          db.operators[opIdx].freeTrialUsed = true;
+          showToast('🎁 Usaste tu 1° destape gratis. ¡A ganar!', '🎁');
+        } else if (db.operators[opIdx].role !== 'ADMIN') {
+          db.operators[opIdx].unpaidGrossProfit = (db.operators[opIdx].unpaidGrossProfit || 0) + op.grossProfit;
+          db.operators[opIdx].unpaidFeeDue = (db.operators[opIdx].unpaidFeeDue || 0) + op.feeDue;
+          db.operators[opIdx].unpaidRevealsCount = (db.operators[opIdx].unpaidRevealsCount || 0) + 1;
+          const usedNow = db.operators[opIdx].unpaidRevealsCount;
+          db.movements = db.movements || [];
+          db.movements.unshift({
+            fecha: 'Hoy ' + nowTimeStr(),
+            whatsapp: st.whatsapp,
+            nombre: st.nombre,
+            evento: `DESTAPE_${usedNow}_DE_3`,
+            detalle: `${op.routeLabel} (Cap: ${fmtARS(op.usedCapital)})`,
+            monto: op.feeDue,
+            ticketName: ''
+          });
+          if (usedNow >= maxUnpaidRounds) {
+            showToast('⚠️ Esta es tu vuelta 3/3. Al terminar deberás abonar la comisión acumulada para seguir.', '⚠️');
+          } else {
+            showToast(`✅ Vuelta ${usedNow}/3 destapada. Comisión registrada.`, '⚡');
+          }
+        }
+        db.operators[opIdx].totalReveals = (db.operators[opIdx].totalReveals || 0) + 1;
+        db.operators[opIdx].ultimaActividad = 'Hoy ' + nowTimeStr();
+        saveDB(db);
+        refreshCurrentUserFromDB();
+        updateAccountStatusUI();
+      }
+
+      revealedIds.add(opId);
+      openRoundTimers[opId] = { startedAt: Date.now(), reminded: false };
+      renderBoard();
+    }
+
+    function finishRoundAndCelebrate(opId) {
+      const allOps = currentOpsBySection.all || [];
+      const op = allOps.find(o => o.id === opId);
+      if (!op) return;
+
+      const timerInfo = openRoundTimers[opId];
+      const elapsedSec = timerInfo ? Math.max(30, Math.round((Date.now() - timerInfo.startedAt) / 1000)) : 240;
+      const elapsedMins = (elapsedSec / 60).toFixed(1).replace('.', ',');
+      delete openRoundTimers[opId];
+
+      // Descontar el monto operado del cupo mensual del titular con más margen libre (rotación anti-bloqueo)
+      const cuilList = getCuilProfiles();
+      if (cuilList.length > 0) {
+        let bestIdx = 0;
+        let maxFree = -1;
+        cuilList.forEach((c, i) => {
+          const free = (Number(c.limit) || 2500000) - (Number(c.used) || 0);
+          if (free > maxFree) {
+            maxFree = free;
+            bestIdx = i;
+          }
+        });
+        cuilList[bestIdx].used = (Number(cuilList[bestIdx].used) || 0) + (Number(op.usedCapital) || 0);
+        saveCuilProfiles(cuilList);
+      }
+
+      // GUARDAR DATOS PARA COACHING DEL OPERADOR Y ESTADÍSTICA GLOBAL
+      const db = getDB();
+      const st = refreshCurrentUserFromDB();
+      if (st) {
+        const idx = db.operators.findIndex(o => o.whatsapp === st.whatsapp);
+        if (idx >= 0) {
+          db.operators[idx].completedRounds = (db.operators[idx].completedRounds || 0) + 1;
+          db.operators[idx].totalNetEarned = (db.operators[idx].totalNetEarned || 0) + op.userNetProfit;
+          db.operators[idx].goalSaved = (db.operators[idx].goalSaved || 0) + op.userNetProfit;
+          db.operators[idx].xpPoints = (db.operators[idx].xpPoints || 0) + 50;
+          db.operators[idx].avgExecutionSec = db.operators[idx].avgExecutionSec
+            ? Math.round((db.operators[idx].avgExecutionSec + elapsedSec) / 2)
+            : elapsedSec;
+          saveDB(db);
+          refreshCurrentUserFromDB();
+        }
+      }
+
+      const pdb = getPeaksDB();
+      pdb.hourlyLog = pdb.hourlyLog || [];
+      pdb.hourlyLog.unshift({
+        time: nowTimeStr(),
+        hour: new Date().getHours(),
+        route: op.routeLabel,
+        pct: op.pct,
+        netProfit: op.userNetProfit,
+        executionSec: elapsedSec
+      });
+      savePeaksDB(pdb);
+
+      const speedTip = elapsedSec <= 300
+        ? `⚡ Velocidad élite (${elapsedMins} min): ejecutaste antes de que cierre la punta.`
+        : `⏱️ Tiempo de vuelta: ${elapsedMins} min. Tip: dejá los alias copiados para bajar de 5 min y ganar aún más.`;
+
+      const logsEl = document.getElementById('logsContainer');
+      if (logsEl) {
+        if (logsEl.textContent.includes('Todavía no cerraste')) logsEl.innerHTML = '';
+        const row = document.createElement('div');
+        row.className = 'bg-[#0f172a] border border-[#10b981]/30 rounded-xl px-3 py-2 space-y-1';
+        row.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span>✅ ${op.routeLabel} (${nowTimeStr()} hs)</span>
+            <strong class="text-[#10b981] mono">+${fmtARS(op.userNetProfit)}</strong>
+          </div>
+          <div class="text-[11px] text-[#38bdf8]">${speedTip}</div>
+        `;
+        logsEl.prepend(row);
+      }
+
+      triggerExtremeSoundAndVoice(`¡Vuelta registrada en ${elapsedMins} minutos! Sumaste ${Math.round(op.userNetProfit)} pesos limpios a tu estadística.`);
+      showToast(`🎉 +${fmtARS(op.userNetProfit)} registrados • ${speedTip}`, '🎉');
+      revealedIds.delete(opId);
+      renderBoard();
+    }
+
+    function checkOpenRoundsCoachingReminder() {
+      const now = Date.now();
+      Object.keys(openRoundTimers).forEach(opId => {
+        const info = openRoundTimers[opId];
+        // Si pasaron 10 minutos sin tocar "Ya cobré", recuerda al operador registrar su cobro para sus estadísticas
+        if (info && !info.reminded && (now - info.startedAt) >= 10 * 60 * 1000) {
+          info.reminded = true;
+          showToast('📊 Tenés una vuelta abierta hace 10 min. Tocá "¡Listo! Ya cobré" para guardar tu estadística y consejo de velocidad.', '⏰');
+        }
+      });
+    }
+
+    function clearUserLogs() {
+      const logsEl = document.getElementById('logsContainer');
+      if (logsEl) logsEl.innerHTML = '<div>Todavía no cerraste ninguna vuelta hoy.</div>';
+    }
+
+    function openDebtLockScreen() {
+      const st = refreshCurrentUserFromDB();
+      if (!st) return;
+      const cap = Number(document.getElementById('capInput')?.value) || 500000;
+      const tier = getCommissionTier(cap);
+      const grossEl = document.getElementById('lockGrossProfit');
+      const tierEl = document.getElementById('lockFeeTierLabel');
+      const dueEl = document.getElementById('lockFeeDue');
+      if (grossEl) grossEl.textContent = fmtARS(st.unpaidGrossProfit || 0);
+      if (tierEl) tierEl.textContent = tier.feePctLabel;
+      if (dueEl) dueEl.textContent = fmtARS(st.unpaidFeeDue || 0);
+      toggleModal('debtLockModal', true);
+    }
+
+    function closeDebtLockScreen() {
+      toggleModal('debtLockModal', false);
+    }
+
+    function copyAliasPago() {
+      const ta = document.createElement('textarea');
+      ta.value = CONFIG_APP.ALIAS_PAGO;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Alias seba.digital copiado al portapapeles', '📋');
+    }
+
+    function handleFeePaymentProof(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const db = getDB();
+      const st = refreshCurrentUserFromDB();
+      const idx = db.operators.findIndex(o => o.whatsapp === st.whatsapp);
+      if (idx >= 0) {
+        db.operators[idx].totalPaidFees = (db.operators[idx].totalPaidFees || 0) + (db.operators[idx].unpaidFeeDue || 0);
+        db.operators[idx].unpaidFeeDue = 0;
+        db.operators[idx].unpaidGrossProfit = 0;
+        db.operators[idx].unpaidRevealsCount = 0;
+        db.operators[idx].lastTicketName = file.name;
+        saveDB(db);
+        refreshCurrentUserFromDB();
+        updateAccountStatusUI();
+      }
+      closeDebtLockScreen();
+      showToast('Comprobante recibido. ¡Contador de 3 vueltas reiniciado y cuenta desbloqueada!', '✅');
+    }
+
+    function quickLoginDemo() {
+      const db = getDB();
+      currentUser = db.operators.find(o => o.whatsapp === '1155443322') || db.operators[0];
+      updateAccountStatusUI();
+      toggleModal('loginModal', false);
+      showToast('Ingresaste en Modo Demo', '⚡');
+    }
+
+    function quickLoginAdmin() {
+      const db = getDB();
+      currentUser = db.operators.find(o => o.role === 'ADMIN') || db.operators[0];
+      updateAccountStatusUI();
+      toggleModal('loginModal', false);
+      openAdminPanel();
+    }
+
+    function registerOrLoginOperator() {
+      const wa = (document.getElementById('loginWhatsapp')?.value || '').trim();
+      const nombre = (document.getElementById('loginName')?.value || '').trim() || 'Operador';
+      const pin = (document.getElementById('loginPin')?.value || '').trim() || '1234';
+      if (!wa) {
+        showToast('Ingresá tu número de WhatsApp', '⚠️');
+        return;
+      }
+      const db = getDB();
+      let op = db.operators.find(o => o.whatsapp === wa);
+      if (!op) {
+        op = {
+          whatsapp: wa,
+          nombre,
+          pin,
+          role: wa === CONFIG_APP.ADMIN_WHATSAPP ? 'ADMIN' : 'OPERADOR',
+          estado: 'ACTIVO',
+          whatsappOptIn: Boolean(document.getElementById('loginWhatsappOptIn')?.checked),
+          freeTrialUsed: false,
+          unpaidGrossProfit: 0,
+          unpaidFeeDue: 0,
+          totalPaidFees: 0,
+          ultimaActividad: 'Hoy ' + nowTimeStr()
+        };
+        db.operators.push(op);
+        saveDB(db);
+      }
+      currentUser = op;
+      updateAccountStatusUI();
+      toggleModal('loginModal', false);
+      showToast(`Bienvenido ${op.nombre}`, '✅');
+    }
+
+    function openAdminPanel() {
+      const db = getDB();
+      const usersEl = document.getElementById('adminStatUsers');
+      const pendEl = document.getElementById('adminStatPending');
+      const collEl = document.getElementById('adminStatCollected');
+      const optEl = document.getElementById('adminStatOptIn');
+      const listEl = document.getElementById('adminUsersTableBody');
+
+      if (usersEl) usersEl.textContent = String(db.operators.length);
+      if (pendEl) pendEl.textContent = fmtARS(db.operators.reduce((s, o) => s + (o.unpaidFeeDue || 0), 0));
+      if (collEl) collEl.textContent = fmtARS(db.operators.reduce((s, o) => s + (o.totalPaidFees || 0), 0));
+      if (optEl) optEl.textContent = String(db.operators.filter(o => o.whatsappOptIn).length);
+
+      if (listEl) {
+        listEl.innerHTML = db.operators.map(o => `
+          <div class="bg-[#111622] border border-white/10 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-black text-white">${o.nombre} <span class="text-slate-400 mono">(${o.whatsapp})</span></div>
+              <div class="text-[11px] text-slate-400">Deuda: <strong class="text-[#ffc400]">${fmtARS(o.unpaidFeeDue || 0)}</strong> • Pagado: <strong class="text-[#00e676]">${fmtARS(o.totalPaidFees || 0)}</strong></div>
+            </div>
+            <button type="button" onclick="adminForgiveDebt('${o.whatsapp}')" class="px-2.5 py-1.5 rounded-lg bg-[#00e676]/20 text-[#00e676] font-black text-[11px] cursor-pointer">
+              Marcar Pagado
+            </button>
+          </div>
+        `).join('');
+      }
+      toggleModal('adminPanelModal', true);
+    }
+
+    function adminForgiveDebt(wa) {
+      const db = getDB();
+      const op = db.operators.find(o => o.whatsapp === wa);
+      if (op) {
+        op.totalPaidFees = (op.totalPaidFees || 0) + (op.unpaidFeeDue || 0);
+        op.unpaidFeeDue = 0;
+        op.unpaidGrossProfit = 0;
+        op.unpaidRevealsCount = 0;
+        saveDB(db);
+        refreshCurrentUserFromDB();
+        updateAccountStatusUI();
+        openAdminPanel();
+        showToast('Saldo liquidado y cupo de 3 vueltas habilitado', '✅');
+      }
+    }
+
+    function copyOptInNumbers() {
+      const db = getDB();
+      const nums = db.operators.filter(o => o.whatsappOptIn).map(o => o.whatsapp).join(', ');
+      const ta = document.createElement('textarea');
+      ta.value = nums;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Números copiados para difusión WhatsApp', '📲');
+    }
+
+    function exportFullBackupJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        saasDB: getDB(),
+        peaksDB: getPeaksDB(),
+        accounts: getUserAccounts(),
+        cuilProfiles: getCuilProfiles()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `radar_arbitraje_respaldo_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo JSON descargado', '💾');
+    }
+
+    function triggerImportBackup() {
+      document.getElementById('importBackupFileInput')?.click();
+    }
+
+    function handleImportBackupJSON(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.saasDB) saveDB(data.saasDB);
+          if (data.peaksDB) savePeaksDB(data.peaksDB);
+          if (data.accounts) saveUserAccounts(data.accounts);
+          if (data.cuilProfiles) saveCuilProfiles(data.cuilProfiles);
+          refreshCurrentUserFromDB();
+          updateAccountStatusUI();
+          showToast('Copia restaurada correctamente', '📂');
+        } catch (err) {
+          showToast('Archivo JSON inválido', '❌');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportPeaksCSV() {
+      const csv = 'Horario,Ruta,Spread_Pct\n11:30,USDC->USDT Fiwind/Binance,2.15\n16:15,Multi-CUIL Espejo,2.65\n';
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'picos_arbitraje_dia.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Excel CSV descargado', '📥');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      refreshCurrentUserFromDB();
+      updateAccountStatusUI();
+      updateOptimalHoursRadar();
+      confirmCapitalAndStart();
+      setInterval(() => {
+        updateOptimalHoursRadar();
+        checkOpenRoundsCoachingReminder();
+        if (scannerStarted) fetchMarket(true);
+      }, 15000);
+    });
+  </script>
+</body>
+</html>

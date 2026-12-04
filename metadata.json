@@ -1,0 +1,6 @@
+{
+  "name": "ArbAR — Arbitraje USDT/ARS",
+  "description": "Radar de arbitraje de criptomonedas USDT/ARS en Argentina con cotizaciones reales de CriptoYa y cálculo de spread neto.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
